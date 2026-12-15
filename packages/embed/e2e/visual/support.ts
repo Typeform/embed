@@ -98,6 +98,15 @@ const takeStableScreenshot = async (page: Page) => {
   throw new Error(`The page never became visually stable (${STABLE_ATTEMPTS} attempts, ${STABLE_INTERVAL_MS}ms apart)`)
 }
 
+// The renderer buckets every A/B experiment from `tf_random_id` in localStorage, which is random for each fresh
+// browser. With `AB_HideOkButton_DesignStudio_TU-52436` that hid the OK button on about half of the runs, and the
+// question moved 20px (the button's height, centred), so the screenshots flipped between two states. A fixed id
+// makes every assignment fixed too. This one lands on `control` for the experiments live when it was picked, which is
+// what the baselines were taken with. To pick another, brute-force ids until
+// `Math.abs(hash(`${id}.${flag}`)) % 100` falls in the control range of each flag, where `hash` is
+// `h = (h << 5) - h + charCode; h &= h` over the string.
+const EXPERIMENT_ID = 'embed-visual-tests-7'
+
 type TrackOptions = {
   // Set to false for states without a rendered form, such as a closed launcher.
   waitForForms?: boolean
@@ -108,6 +117,15 @@ type TrackOptions = {
 type Track = (page: Page, name: string, options?: TrackOptions) => Promise<void>
 
 export const test = base.extend<{ track: Track }>({
+  page: async ({ page }, use) => {
+    // Runs in every frame, so it reaches the form's iframe; only the form's origin reads this key.
+    await page.addInitScript((id) => {
+      if (location.hostname.endsWith('typeform.com')) {
+        localStorage.setItem('tf_random_id', id)
+      }
+    }, EXPERIMENT_ID)
+    await use(page)
+  },
   track: async ({ browserName }, use) => {
     // Without VRT credentials (local runs) screenshots are saved to disk instead. CI must never skip tracking.
     const local = !process.env.VRT_APIKEY
