@@ -1,3 +1,10 @@
+# [@typeform/embed-v6.1.3](https://github.com/Typeform/embed/compare/@typeform/embed-v6.1.2...@typeform/embed-v6.1.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **NOJIRA-123:** Pin the form's A/B experiments in the visual tests ([#818](https://github.com/Typeform/embed/issues/818)) ([1dcd58a](https://github.com/Typeform/embed/commit/1dcd58a21a614aa839a8f04a54be964001c4b473))
+
 # [@typeform/embed-v6.1.2](https://github.com/Typeform/embed/compare/@typeform/embed-v6.1.1...@typeform/embed-v6.1.2) (2026-11-16)
 
 
