@@ -13,6 +13,7 @@ const FONTS_TIMEOUT = 5000
 const IMAGES_TIMEOUT = 5000
 const ANIMATIONS_TIMEOUT = 2000
 const SETTLE_MS = 500
+const HIDE_OK_BUTTON_CSS = '[data-qa*="ok-button"] { display: none !important; }'
 
 type Settleable = Pick<Page, 'evaluate'> | Pick<Frame, 'evaluate'>
 
@@ -73,6 +74,9 @@ export const waitForEmbedReady = async (page: Page, { waitForForms = true } = {}
         { message: 'form iframes rendered content', timeout: 20000 }
       )
       .toBe(true)
+    // The form shows its OK button at a random time (3s to never), which shifts the question down ~55px, so
+    // screenshots flip between two states. Hide it: it's the renderer's UI, not the embed's.
+    await Promise.all(formFrames(page).map((frame) => frame.addStyleTag({ content: HIDE_OK_BUTTON_CSS })))
     await Promise.all(formFrames(page).map(waitForVisualStability))
   }
   await waitForVisualStability(page)
