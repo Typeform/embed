@@ -97,15 +97,27 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Org-wide code freeze (AUTOMERGE_FREEZE_WINDOWS, the same variable the
+      # automerge-dependencies action reads): don't approve or arm auto-merge inside it.
+      # A PR armed before the freeze still merges when its checks pass.
+      - name: Check freeze window
+        id: freeze
+        env:
+          FREEZE_WINDOWS: ${{ vars.AUTOMERGE_FREEZE_WINDOWS }}
+        run: |
+          NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          FROZEN=$(echo "${FREEZE_WINDOWS:-[]}" | jq --arg now "$NOW" '[.[] | select(.start <= $now and $now < .end)] | length > 0')
+          echo "frozen=$FROZEN" >> "$GITHUB_OUTPUT"
+
       - name: Approve bot PR
-        if: steps.risk.outputs.risky == 'false'
+        if: steps.risk.outputs.risky == 'false' && steps.freeze.outputs.frozen != 'true'
         run: gh pr review --approve "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Enable auto-merge for bot PR
-        if: steps.risk.outputs.risky == 'false'
+        if: steps.risk.outputs.risky == 'false' && steps.freeze.outputs.frozen != 'true'
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
