@@ -15,8 +15,10 @@
       }
       #wrapper {
         width: 600px;
-        height: 400px;
-        margin: 40px auto;
+        /* The form's first question needs about 620px. In a shorter frame the renderer scrolls it, and then
+           sometimes adds 56px of top padding for good, so screenshots flip between two states. */
+        height: 700px;
+        margin: 0 auto;
       }
     </style>
   </head>
