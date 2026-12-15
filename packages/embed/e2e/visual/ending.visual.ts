@@ -1,5 +1,8 @@
 import { test, expect, openWithEmbed } from './support'
 
+// Submits the real form.
+test.use({ mockForm: false })
+
 test.describe('Embed Screens', () => {
   // The sandbox option avoids recording a real response in the test form.
   test('Widget Thank You Screen', async ({ page, track }) => {

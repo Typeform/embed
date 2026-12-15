@@ -11,10 +11,15 @@ test.describe('Embed Widget', () => {
   test.describe('Mobile', () => {
     test.use(mobileOptions)
 
-    test('Basic Embed Widget - Mobile fullscreen view', async ({ page, track }) => {
-      await page.goto('/widget-js.html')
-      await startWidgetOnMobile(page)
-      await track(page, 'Basic Embed Widget - Mobile fullscreen view')
+    // Starts the widget by clicking the real form's OK button.
+    test.describe('Fullscreen', () => {
+      test.use({ mockForm: false })
+
+      test('Basic Embed Widget - Mobile fullscreen view', async ({ page, track }) => {
+        await page.goto('/widget-js.html')
+        await startWidgetOnMobile(page)
+        await track(page, 'Basic Embed Widget - Mobile fullscreen view')
+      })
     })
 
     test('Basic Embed Widget - Mobile inline view', async ({ page, track }) => {

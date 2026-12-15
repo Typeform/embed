@@ -98,6 +98,40 @@ const takeStableScreenshot = async (page: Page) => {
   throw new Error(`The page never became visually stable (${STABLE_ATTEMPTS} attempts, ${STABLE_INTERVAL_MS}ms apart)`)
 }
 
+// The embed's visual tests check the embed's own UI: frame size and position, close button, launchers, options.
+// The live form is no help there: its renderer re-centres the first question at a random time after it
+// settles (padding-top 35px or 91px), which made these screenshots flip between two states. So the form is a
+// fixed page that honours the URL options the embed sends. Tests that need the real form opt out with
+// `test.use({ mockForm: false })`.
+const MOCK_FORM_URL = /^https:\/\/form\.typeform\.(com|eu)\//
+const MOCK_FORM_HTML = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock form</title>
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body { box-sizing: border-box; display: flex; flex-direction: column; border: 4px solid #4f46e5; font: 20px/1.4 sans-serif; color: #262627; }
+      .progress { width: 33%; height: 8px; background: #4f46e5; }
+      main { flex: 1; display: flex; align-items: center; justify-content: center; }
+      footer { padding: 16px; text-align: center; background: #f4f4f4; }
+    </style>
+  </head>
+  <body>
+    <div class="progress"></div>
+    <main><h1>Mock form</h1></main>
+    <footer>Mock footer</footer>
+    <script>
+      const params = new URLSearchParams(location.search)
+      const opacity = params.get('embed-opacity')
+      document.body.style.background = 'rgba(255, 255, 255, ' + (opacity === null ? 1 : Number(opacity) / 100) + ')'
+      if (params.get('embed-hide-footer') === 'true') document.querySelector('footer').remove()
+      parent.postMessage({ type: 'form-ready', embedId: params.get('typeform-embed-id') }, '*')
+    </script>
+  </body>
+</html>`
+
 type TrackOptions = {
   // Set to false for states without a rendered form, such as a closed launcher.
   waitForForms?: boolean
@@ -107,7 +141,14 @@ type TrackOptions = {
 
 type Track = (page: Page, name: string, options?: TrackOptions) => Promise<void>
 
-export const test = base.extend<{ track: Track }>({
+export const test = base.extend<{ track: Track; mockForm: boolean }>({
+  mockForm: [true, { option: true }],
+  page: async ({ page, mockForm }, use) => {
+    if (mockForm) {
+      await page.route(MOCK_FORM_URL, (route) => route.fulfill({ contentType: 'text/html', body: MOCK_FORM_HTML }))
+    }
+    await use(page)
+  },
   track: async ({ browserName }, use) => {
     // Without VRT credentials (local runs) screenshots are saved to disk instead. CI must never skip tracking.
     const local = !process.env.VRT_APIKEY
