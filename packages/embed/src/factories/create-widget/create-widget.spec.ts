@@ -14,9 +14,17 @@ describe('create-widget', () => {
     const containerAppendMock = jest.spyOn(container, 'append')
     const widgetMock = document.createElement('div')
 
+    let buildWidgetSpy: jest.SpyInstance
+
     beforeAll(() => {
-      jest.spyOn(require('./elements/build-widget'), 'buildWidget').mockImplementation(() => widgetMock)
+      buildWidgetSpy = jest
+        .spyOn(require('./elements/build-widget'), 'buildWidget')
+        .mockImplementation(() => widgetMock)
       createWidget('url', { container })
+    })
+
+    afterAll(() => {
+      buildWidgetSpy.mockRestore()
     })
 
     it('should append widget to the container', () => {
@@ -99,6 +107,62 @@ describe('create-widget', () => {
       await postQuestionChanged('another-embed-id')
 
       expect(scrollIntoViewMock).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('full screen with autoResize', () => {
+    const scrollIntoViewMock = jest.fn()
+    let currentContainer: HTMLElement
+    const originalBodyOverflow = document.body.style.overflow
+
+    const post = async (type: string, embedId: string, data: object = {}) => {
+      window.postMessage({ type, embedId, ...data }, '*')
+      await new Promise((resolve) => setTimeout(resolve))
+    }
+
+    beforeEach(() => {
+      // jsdom delivers postMessage through a real timer
+      jest.useRealTimers()
+      scrollIntoViewMock.mockClear()
+      currentContainer = document.createElement('div')
+      currentContainer.scrollIntoView = scrollIntoViewMock
+    })
+
+    afterEach(() => {
+      jest.useFakeTimers()
+      document.body.style.overflow = originalBodyOverflow
+    })
+
+    it('should keep the container at 100% height on form-height-changed', async () => {
+      createWidget('url', { container: currentContainer, fullScreen: true, autoResize: true })
+
+      await post('form-height-changed', `embed-id-${mockEmbedIdCounter}`, { height: 400 })
+
+      expect(currentContainer.style.height).toBe('100%')
+    })
+
+    it('should not add the auto resize param to the iframe src', () => {
+      createWidget('url', { container: currentContainer, fullScreen: true, autoResize: true })
+
+      const iframe = currentContainer.querySelector('iframe') as HTMLIFrameElement
+      expect(iframe.src).not.toContain('typeform-embed-auto-resize')
+    })
+
+    it('should not scroll into view on question change', async () => {
+      createWidget('url', { container: currentContainer, fullScreen: true, autoResize: true })
+      jest.spyOn(currentContainer, 'getBoundingClientRect').mockReturnValue({ top: -100, bottom: 500 } as DOMRect)
+
+      await post('form-screen-changed', `embed-id-${mockEmbedIdCounter}`)
+
+      expect(scrollIntoViewMock).not.toHaveBeenCalled()
+    })
+
+    it('should still resize the container in pixels when not full screen', async () => {
+      createWidget('url', { container: currentContainer, autoResize: true })
+
+      await post('form-height-changed', `embed-id-${mockEmbedIdCounter}`, { height: 400 })
+
+      expect(currentContainer.style.height).toBe('400px')
     })
   })
 })
