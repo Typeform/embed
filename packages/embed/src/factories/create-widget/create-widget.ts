@@ -49,6 +49,11 @@ export const createWidget = (formId: string, options: WidgetOptions): Widget => 
     widgetOptions.autoResize = false
   }
 
+  // a full screen widget must keep its 100% height, so the form must not resize the container
+  if (widgetOptions.fullScreen) {
+    widgetOptions.autoResize = false
+  }
+
   const { embedId, iframe, refresh, focus } = createIframe('widget', { formId, domain, options: widgetOptions })
   const widget = buildWidget(iframe, widgetOptions.width, widgetOptions.height)
 
