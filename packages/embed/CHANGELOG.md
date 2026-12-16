@@ -1,3 +1,10 @@
+# [@typeform/embed-v6.1.4](https://github.com/Typeform/embed/compare/@typeform/embed-v6.1.3...@typeform/embed-v6.1.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **TU-53119:** Scroll auto-resized widget into view on question change ([#833](https://github.com/Typeform/embed/issues/833)) ([9c933d5](https://github.com/Typeform/embed/commit/9c933d52246a5b0d663d40f89209fb7389dbfb15))
+
 # [@typeform/embed-v6.1.3](https://github.com/Typeform/embed/compare/@typeform/embed-v6.1.2...@typeform/embed-v6.1.3) (2026-12-15)
 
 
