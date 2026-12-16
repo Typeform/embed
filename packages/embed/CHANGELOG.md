@@ -1,3 +1,10 @@
+# [@typeform/embed-v6.1.5](https://github.com/Typeform/embed/compare/@typeform/embed-v6.1.4...@typeform/embed-v6.1.5) (2026-12-16)
+
+
+### Bug Fixes
+
+* **KI-370:** Keep full screen widget at full height with autoResize ([#836](https://github.com/Typeform/embed/issues/836)) ([797e1ac](https://github.com/Typeform/embed/commit/797e1acff68f824a5db400c5b7902c68228582c4))
+
 # [@typeform/embed-v6.1.4](https://github.com/Typeform/embed/compare/@typeform/embed-v6.1.3...@typeform/embed-v6.1.4) (2026-12-16)
 
 
