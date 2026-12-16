@@ -1,3 +1,10 @@
+# [@typeform/embed-react-v5.8.0](https://github.com/Typeform/embed/compare/@typeform/embed-react-v5.7.0...@typeform/embed-react-v5.8.0) (2026-12-16)
+
+
+### Features
+
+* Bump @typeform/embed in @typeform/embed-react package [skip ci] ([16a2839](https://github.com/Typeform/embed/commit/16a28395b85b47a654c5ed31977f3e5e59d4280e))
+
 # [@typeform/embed-react-v5.7.0](https://github.com/Typeform/embed/compare/@typeform/embed-react-v5.6.0...@typeform/embed-react-v5.7.0) (2026-12-15)
 
 
