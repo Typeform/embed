@@ -9,6 +9,7 @@ import {
 } from '../../utils'
 import {
   getFormHeightChangedHandler,
+  getFormQuestionChangedHandler,
   getFormReadyHandler,
   getFormThemeHandler,
   getWelcomeScreenHiddenHandler,
@@ -71,6 +72,16 @@ export const createWidget = (formId: string, options: WidgetOptions): Widget => 
         options.container.style.height = `${containerHeight}px`
       })
     )
+
+    // The form scrolls itself inside the iframe, which is a no-op for the host page when the question is taller
+    // than the viewport, so bring the widget top back into view when the question changes.
+    const scrollContainerIntoView = () => {
+      const { top, bottom } = options.container.getBoundingClientRect()
+      if (top < 0 && bottom > 0) {
+        options.container.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      }
+    }
+    window.addEventListener('message', getFormQuestionChangedHandler(embedId, scrollContainerIntoView))
   }
 
   if (widgetOptions.autoFocus) {
