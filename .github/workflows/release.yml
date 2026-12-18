@@ -57,10 +57,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.JENKINS_PAT_TOKEN }}
           SEGMENT_WRITE_KEY: ${{ secrets.DEPLOYMENT_SEGMENT_WRITE_KEY }}
 
-      - uses: 8398a7/action-slack@v3
+      - name: Notify on failure
+        uses: ravsamhq/notify-slack-action@be814b201e233b2dc673608aa46e5447c8ab13f2 # v2.5.0
         if: failure()
         with:
           status: ${{ job.status }}
-          fields: repo,message,commit,author,action
+          notify_when: 'failure'
+          notification_title: '🚨 Release Failed'
+          message_format: '*{workflow}* {status_message} in <{repo_url}|{repo}> on <{commit_url}|{commit_sha}>'
+          footer: 'Linked Repo <{repo_url}|{repo}> | <{run_url}|View Run>'
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.ACTION_MONITORING_SLACK }}

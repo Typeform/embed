@@ -8,17 +8,14 @@ jobs:
   trigger-external-update:
     runs-on: ubuntu-26.04
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    permissions: {}
     steps:
       - name: update_embed_demos
-        uses: peter-evans/repository-dispatch@v4
-        with:
-          token: ${{ secrets.JENKINS_PAT_TOKEN }}
-          repository: Typeform/embed-demo
-          event-type: update_embed_demos
+        run: echo '{"event_type":"update_embed_demos","client_payload":{}}' | gh api --method POST repos/Typeform/embed-demo/dispatches --input -
+        env:
+          GH_TOKEN: ${{ secrets.JENKINS_PAT_TOKEN }}
 
       - name: update_embed_docs
-        uses: peter-evans/repository-dispatch@v4
-        with:
-          token: ${{ secrets.JENKINS_PAT_TOKEN }}
-          repository: Typeform/developers
-          event-type: update_embed_docs
+        run: echo '{"event_type":"update_embed_docs","client_payload":{}}' | gh api --method POST repos/Typeform/developers/dispatches --input -
+        env:
+          GH_TOKEN: ${{ secrets.JENKINS_PAT_TOKEN }}
