@@ -8,7 +8,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - uses: Renato66/auto-label@f6a6e622dd6cab2171b38f4dd4616c1bf65a65dd
+      - uses: Renato66/auto-label@f6a6e622dd6cab2171b38f4dd4616c1bf65a65dd # v3.2.0
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           default-labels: '["new"]'
