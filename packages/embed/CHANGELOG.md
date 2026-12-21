@@ -1,3 +1,10 @@
+# [@typeform/embed-v6.1.6](https://github.com/Typeform/embed/compare/@typeform/embed-v6.1.5...@typeform/embed-v6.1.6) (2026-12-21)
+
+
+### Bug Fixes
+
+* **TU-53122:** Use viewport height for mobile modal widget with autoResize ([#840](https://github.com/Typeform/embed/issues/840)) ([e26071b](https://github.com/Typeform/embed/commit/e26071b0da22b65503283b2470616165e0a1ba95))
+
 # [@typeform/embed-v6.1.5](https://github.com/Typeform/embed/compare/@typeform/embed-v6.1.4...@typeform/embed-v6.1.5) (2026-12-16)
 
 
