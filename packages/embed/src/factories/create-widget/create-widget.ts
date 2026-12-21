@@ -46,7 +46,15 @@ export const createWidget = (formId: string, options: WidgetOptions): Widget => 
   if (!widgetOptions.inlineOnMobile && (widgetOptions.forceTouch || isFullscreen())) {
     widgetOptions.displayAsFullScreenModal = true
     widgetOptions.forceTouch = true
-    widgetOptions.autoResize = false
+    // the auto resize param breaks the thank you screen inside the full screen modal (TU-15878), so it stays off
+    if (widgetOptions.autoResize) {
+      widgetOptions.autoResize = false
+      // without it a `height: auto` container collapses the placeholder iframe to 150px, so use the viewport height
+      // (set before `originalHeight` is captured below, so closing the modal restores it). `100vh` is the fallback
+      // for browsers that ignore the `100dvh` value
+      options.container.style.height = '100vh'
+      options.container.style.height = '100dvh'
+    }
   }
 
   // a full screen widget must keep its 100% height, so the form must not resize the container

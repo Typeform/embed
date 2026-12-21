@@ -165,4 +165,51 @@ describe('create-widget', () => {
       expect(currentContainer.style.height).toBe('400px')
     })
   })
+
+  describe('mobile full screen modal mode', () => {
+    let currentContainer: HTMLElement
+
+    // jsdom may reject `dvh` and keep the `100vh` fallback, browsers with support keep `100dvh`
+    const viewportHeights = ['100vh', '100dvh']
+
+    const getIframe = () => currentContainer.querySelector('iframe') as HTMLIFrameElement
+
+    beforeEach(() => {
+      currentContainer = document.createElement('div')
+      currentContainer.style.height = 'auto'
+    })
+
+    it('should use the viewport height and no auto resize param when autoResize is requested', () => {
+      createWidget('url', { container: currentContainer, forceTouch: true, autoResize: true })
+
+      expect(viewportHeights).toContain(currentContainer.style.height)
+      expect(getIframe().src).not.toContain('typeform-embed-auto-resize')
+      expect(getIframe().src).toContain('add-placeholder-ws=true')
+    })
+
+    it('should not change the container height with inlineOnMobile', () => {
+      createWidget('url', { container: currentContainer, forceTouch: true, autoResize: true, inlineOnMobile: true })
+
+      expect(currentContainer.style.height).toBe('auto')
+      expect(getIframe().src).toContain('typeform-embed-auto-resize')
+    })
+
+    it('should not change the container height without autoResize', () => {
+      createWidget('url', { container: currentContainer, forceTouch: true })
+
+      expect(currentContainer.style.height).toBe('auto')
+    })
+
+    it('should restore the viewport height when the modal is closed', () => {
+      createWidget('url', { container: currentContainer, forceTouch: true, autoResize: true })
+      const heightBeforeClose = currentContainer.style.height
+      currentContainer.style.height = '50px'
+
+      const closeButton = currentContainer.querySelector('.tf-v1-widget-close') as HTMLButtonElement
+      closeButton.click()
+
+      expect(currentContainer.style.height).toBe(heightBeforeClose)
+      expect(viewportHeights).toContain(currentContainer.style.height)
+    })
+  })
 })
