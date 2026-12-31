@@ -91,6 +91,10 @@ describe('load-options-from-attributes', () => {
       expect(transformAttributeValue('a, b, c\\,d', 'array')).toEqual(['a', 'b', 'c,d'])
     })
 
+    it('should transform string with multiple escaped commas in one item as array', () => {
+      expect(transformAttributeValue('a, b, c\\,d\\,e', 'array')).toEqual(['a', 'b', 'c,d,e'])
+    })
+
     it('should remove empty spaces around text', () => {
       expect(transformAttributeValue('foo , bar , test', 'array')).toEqual(['foo', 'bar', 'test'])
     })
@@ -111,6 +115,13 @@ describe('load-options-from-attributes', () => {
 
     it('should transform string with escaped commas as record', () => {
       expect(transformAttributeValue('a=a\\,a, b\\,b=bb', 'record')).toEqual({ a: 'a,a', 'b,b': 'bb' })
+    })
+
+    it('should transform string with multiple escaped commas in one entry as record', () => {
+      expect(transformAttributeValue('address=123 Main St\\, Apt 4\\, NYC, k\\,1=v\\,1\\,2', 'record')).toEqual({
+        address: '123 Main St, Apt 4, NYC',
+        'k,1': 'v,1,2',
+      })
     })
 
     it('should remove empty spaces in values, not around keys', () => {

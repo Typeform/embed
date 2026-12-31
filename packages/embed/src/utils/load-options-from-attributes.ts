@@ -46,6 +46,7 @@ const transformFunction = (value: string | null): Function | undefined => {
 }
 
 const COMMA_PLACEHOLDER = '%ESCAPED_COMMA%'
+const COMMA_PLACEHOLDER_REGEX = new RegExp(COMMA_PLACEHOLDER, 'g')
 
 const transformArray = (value: string | null): string[] | undefined => {
   if (!value) {
@@ -56,7 +57,7 @@ const transformArray = (value: string | null): string[] | undefined => {
     .replace(/\\,/g, COMMA_PLACEHOLDER)
     .split(',')
     .filter((v) => !!v)
-    .map((v) => v.replace(COMMA_PLACEHOLDER, ','))
+    .map((v) => v.replace(COMMA_PLACEHOLDER_REGEX, ','))
 }
 
 const transformRecord = (value: string | null): Record<string, string> | undefined => {
@@ -67,7 +68,7 @@ const transformRecord = (value: string | null): Record<string, string> | undefin
     .replace(/\\,/g, COMMA_PLACEHOLDER)
     .split(',')
     .filter((v) => !!v)
-    .map((v) => v.replace(COMMA_PLACEHOLDER, ','))
+    .map((v) => v.replace(COMMA_PLACEHOLDER_REGEX, ','))
   return arrayOfRecordStrings.reduce((record, recordString) => {
     const match = recordString.match(/^([^=]+)=(.*)$/)
     if (match) {
